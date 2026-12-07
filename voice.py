@@ -161,9 +161,10 @@ class Speaker:
     as each is ready, so Maja can start talking while the model is still writing.
     Calling stop() (or speak() with new text) interrupts her right away."""
 
-    def __init__(self, voice=None, output=None):
+    def __init__(self, voice=None, output=None, log=None):
         self.voice = voice or os.getenv("MAJA_VOICE", DEFAULT_VOICE)
         self.output = output  # Part of a sound output's name; None means the Windows default.
+        self.log = log  # File where playback errors are written, since the window has no console.
         self._loaded = {}
         self._loading = threading.Lock()
         self._sentences = queue.Queue()
@@ -256,9 +257,20 @@ class Speaker:
                     sd.play(audio, chunks[0].sample_rate, device=output_index(self.output))
                     sd.wait()  # Returns early when stop() calls sd.stop().
             except Exception:
-                pass  # A broken sentence shouldn't stop the rest of the reply.
+                self._log_error(sentence)  # A broken sentence shouldn't stop the rest.
             finally:
                 self._busy = False
+
+    def _log_error(self, sentence):
+        if self.log is None:
+            return
+        import traceback
+        try:
+            with open(self.log, "a", encoding="utf-8") as file:
+                file.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} output={self.output!r} "
+                           f"sentence={sentence[:60]!r}\n{traceback.format_exc()}\n")
+        except OSError:
+            pass
 
     def _windows_speak(self, text):
         if sys.platform != "win32":

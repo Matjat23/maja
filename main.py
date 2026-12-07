@@ -90,7 +90,8 @@ def main():
 
     listener = Listener() if VOICE_INPUT_AVAILABLE else None
     camera = Camera() if CAMERA_AVAILABLE else None
-    speaker = Speaker(maja.setting("voice"), maja.setting("speaker_output"))
+    speaker = Speaker(maja.setting("voice"), maja.setting("speaker_output"),
+                      log=DATA / "voice_errors.log")
     # Only one thing may change Maja's data at a time: the window, the phone, or reminders.
     maja_lock = threading.Lock()
 

@@ -27,3 +27,6 @@ actions/
 
 # Downloaded copies of my calendars
 calendar_cache/
+
+# Errors from playing Maja's voice
+voice_errors.log
